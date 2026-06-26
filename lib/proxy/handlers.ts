@@ -155,7 +155,8 @@ export async function redirectInvalidOrganizationAccess(
     });
 
     if (!canAccessOrganization) {
-        return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
+        const destination = await getAuthenticatedRedirectPath(session);
+        return NextResponse.redirect(new URL(destination, request.url));
     }
 
     return NextResponse.next();
