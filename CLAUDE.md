@@ -31,7 +31,7 @@ Env: copy `.env.example` to `.env`. Mailpit UI for inspecting sent auth emails i
 
 ### Routing & the proxy (`proxy.ts`)
 
-`proxy.ts` is the Next.js 16 middleware (Next renamed `middleware.ts` → `proxy.ts`). It is the central auth/redirect gate. Each route prefix delegates to a small handler in `proxy-routes/`, re-exported through `proxy-routes/index.ts`:
+`proxy.ts` is the Next.js 16 middleware (Next renamed `middleware.ts` → `proxy.ts`). It is the central auth/redirect gate. Each route prefix delegates to a named handler in `lib/proxy/handlers.ts`:
 
 - `/` → `rootProxy`: when **not** hosted, never serves content — always redirects to `/home` or `/setup`/`/login`. When `HOSTED=true`, `/` falls through to the marketing site (`app/(marketing)`).
 - `/login`, `/signup` → `authProxy`: redirect away if already signed in.
@@ -39,7 +39,7 @@ Env: copy `.env.example` to `.env`. Mailpit UI for inspecting sent auth emails i
 - `/setup` → `setupProxy`: requires session; redirects away if user already has an active org.
 - `/org/[slug]/...` → `organizationProxy`: requires session **and** verified membership in the org with that slug (DB join on `member`/`organization`).
 
-`reserved-slugs.ts` lists slugs that are real routes (`login`, `home`, `org`, `api`, etc.) so they're never treated as org slugs. `getProxySession`/`getAuthenticatedRedirectPath` in `session.ts` are the shared session helpers — reuse them in new proxy routes.
+Reuse the helpers in `lib/proxy/handlers.ts` for new proxy guards.
 
 The `HOSTED` flag is the key fork: self-hosted instances have no marketing/`/` page and assume a single-tenant-ish flow; hosted adds marketing, Stripe Connect, etc.
 
