@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,7 +16,11 @@ const forgotPasswordSchema = z.object({
 
 type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
 
-export function ForgotPasswordForm() {
+export function ForgotPasswordForm({
+    onSubmitted,
+}: {
+    onSubmitted?: () => void;
+}) {
     const [submitted, setSubmitted] = useState(false);
 
     const {
@@ -50,17 +53,7 @@ export function ForgotPasswordForm() {
         }
 
         setSubmitted(true);
-    }
-
-    if (submitted) {
-        return (
-            <div className="space-y-4 text-sm text-muted-foreground">
-                <p>
-                    If that email exists as an account, a reset link has been sent. Check
-                    your email inbox.
-                </p>
-            </div>
-        );
+        onSubmitted?.();
     }
 
     return (
@@ -85,6 +78,12 @@ export function ForgotPasswordForm() {
                 <p className="text-xs text-destructive">
                     {errors.root.message}
                 </p>
+            ) : submitted ? (
+                <div className="text-sm text-green-600">
+                    <p>
+                        Success! If your account exists, we&apos;ve sent a password reset link.
+                    </p>
+                </div>
             ) : null}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
                 Send reset link

@@ -31,14 +31,18 @@ export function Logo({
         : "/logo-text.svg";
 
   const { width: naturalWidth, height: naturalHeight } = DIMENSIONS[variant];
-  const aspectRatio = naturalWidth / naturalHeight;
 
   return (
     <Image
       src={src}
       alt="openboxoffice"
-      width={size * aspectRatio}
-      height={size}
+      loading="eager"
+      width={naturalWidth}
+      height={naturalHeight}
+      style={{
+        height: size,
+        width: "auto",
+      }}
       className={className}
     />
   );

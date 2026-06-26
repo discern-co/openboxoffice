@@ -35,7 +35,7 @@ export const auth = betterAuth({
     },
     emailVerification: {
         sendOnSignUp: true,
-        redirectAfterVerification: "/setup?verified=1",
+        redirectAfterVerification: "/home",
         sendVerificationEmail: async ({ user, url }) => {
             await sendVerificationEmail({
                 email: user.email,

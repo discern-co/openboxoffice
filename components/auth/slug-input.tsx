@@ -49,10 +49,6 @@ export function SlugInput({
             </div>
             {error ? (
                 <p className="text-xs text-destructive">{error}</p>
-            ) : displayStatus === "available" ? (
-                <p className="text-xs text-green-600">Available</p>
-            ) : displayStatus === "taken" ? (
-                <p className="text-xs text-destructive">This URL is already taken</p>
             ) : displayStatus === "error" ? (
                 <p className="text-xs text-destructive">Unable to check availability. Try again.</p>
             ) : null}

@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/app/lib/auth";
+import { getAuthenticatedRedirectPath, getProxySession } from "./session";
 
 export async function authProxy(request: NextRequest) {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    });
+  const session = await getProxySession(request);
 
-    if (session) return NextResponse.redirect(new URL('/home', request.url))
+  if (session) {
+    return NextResponse.redirect(
+      new URL(getAuthenticatedRedirectPath(session), request.url),
+    );
+  }
 
-    return NextResponse.next();
+  return NextResponse.next();
 }
