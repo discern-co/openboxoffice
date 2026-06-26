@@ -55,7 +55,7 @@ export function StepCreate() {
         if (!isSlugFormatValid || !orgSlug) return;
 
         const timer = setTimeout(async () => {
-            const { data, error } = await authClient.organization.checkSlug({
+            const { error } = await authClient.organization.checkSlug({
                 slug: orgSlug,
             });
 
@@ -146,6 +146,9 @@ export function StepCreate() {
                     <Loader2 className="ml-2 h-4 w-4 animate-spin" />
                 )}
             </Button>
+            <p className="text-sm text-muted-foreground text-center">
+                Invited to an organization? Check your email for an invite.
+            </p>
         </form>
     );
 }

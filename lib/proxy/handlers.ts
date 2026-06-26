@@ -37,6 +37,23 @@ async function canAccessActiveOrganization({
     return activeOrganization ?? null;
 }
 
+async function canAccessOrganizationSlug({
+    slug,
+    userId,
+}: {
+    slug: string;
+    userId: string;
+}) {
+    const [organizationMembership] = await db
+        .select({ id: organization.id })
+        .from(organization)
+        .innerJoin(member, eq(member.organizationId, organization.id))
+        .where(and(eq(organization.slug, slug), eq(member.userId, userId)))
+        .limit(1);
+
+    return Boolean(organizationMembership);
+}
+
 export async function redirectSelfHostedRoot(request: NextRequest) {
     const session = await getSession(request);
 
@@ -143,23 +160,13 @@ export async function redirectInvalidOrganizationAccess(
         return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
     }
 
-    const activeOrganizationId = session.session.activeOrganizationId;
-
-    if (!activeOrganizationId) {
-        return NextResponse.redirect(new URL(SETUP_PATH, request.url));
-    }
-
-    const activeOrganization = await canAccessActiveOrganization({
-        activeOrganizationId,
+    const canAccessOrganization = await canAccessOrganizationSlug({
+        slug,
         userId: session.user.id,
     });
 
-    if (!activeOrganization) {
-        return NextResponse.redirect(new URL(SETUP_PATH, request.url));
-    }
-
-    if (activeOrganization.slug !== slug) {
-        return NextResponse.redirect(new URL(HOME_PATH, request.url));
+    if (!canAccessOrganization) {
+        return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
     }
 
     return NextResponse.next();

@@ -53,7 +53,7 @@ export function RegisterForm() {
             name: values.name,
             email: values.email,
             password: values.password,
-            callbackURL: "/setup?verified=1",
+            callbackURL: "/home",
         });
 
         if (error?.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {

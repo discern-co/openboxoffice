@@ -5,19 +5,19 @@
 
 services:
   postgres:
-    image: 'postgres:alpine'
+    image: 'postgres:18-alpine'
     ports:
       - '127.0.0.1:5432:5432' # NEVER EXPOSE THIS PORT. YOU HAVE BEEN WARNED.
     env_file:
       - .env
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-  
+      - postgres_data:/var/lib/postgresql
+
   redis:
     image: 'redis:alpine'
     ports:
       - '127.0.0.1:6379:6379'
-  
+
   mailpit:
     image: axllent/mailpit
     container_name: mailpit
@@ -29,7 +29,6 @@ services:
       - '127.0.0.1:8025:8025'
     env_file:
       - .env
-            
 
 volumes:
   postgres_data:

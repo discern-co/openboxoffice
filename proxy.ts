@@ -3,33 +3,24 @@ import type { NextRequest } from "next/server";
 import {
     redirectAuthenticatedUsersFromAuthPage,
     redirectInvalidOrganizationAccess,
+    redirectSelfHostedRoot,
     redirectUsersWithActiveOrganizationFromSetup,
     redirectUsersWithoutActiveOrganizationToSetup,
-    redirectSelfHostedRoot,
 } from "@/lib/proxy/handlers";
+import { isReservedSlug } from "@/lib/proxy/reserved-slugs";
 
 const isHosted = process.env.HOSTED === "true";
 const authEntryPaths = new Set(["/login", "/signup"]);
-const publicAuthPaths = new Set([
-    ...authEntryPaths,
-    "/forgot-password",
-    "/reset-password",
-]);
-const reservedSingleSegmentPaths = new Set([
-    ...publicAuthPaths,
-    "/logout",
-    "/home",
-    "/setup",
-]);
 
 function getOrganizationSlug(pathname: string) {
-    if (reservedSingleSegmentPaths.has(pathname)) {
+    const slugMatch = pathname.match(/^\/org\/([^/]+)(\/|$)/);
+    const slug = slugMatch?.[1];
+
+    if (!slug || isReservedSlug(slug)) {
         return null;
     }
 
-    const segments = pathname.split("/").filter(Boolean);
-
-    return segments.length === 1 ? segments[0] : null;
+    return slug;
 }
 
 export async function proxy(request: NextRequest) {
@@ -60,5 +51,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-    matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+    matcher: ["/", "/login", "/signup", "/home", "/setup", "/org/:slug*"],
 };

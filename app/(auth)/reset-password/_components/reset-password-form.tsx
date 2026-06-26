@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -24,14 +23,17 @@ const resetPasswordSchema = z
 
 type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
 
-export function ResetPasswordForm() {
-    const searchParams = useSearchParams();
-    const token = searchParams.get("token");
-    const error = searchParams.get("error");
-
+export function ResetPasswordForm({
+    token,
+    error,
+    onSubmitted,
+}: {
+    token?: string;
+    error?: string;
+    onSubmitted?: () => void;
+}) {
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirm, setShowConfirm] = useState(false);
-    const [submitted, setSubmitted] = useState(false);
 
     const invalidMessage = useMemo(() => {
         if (error === "INVALID_TOKEN" || error === "TOKEN_EXPIRED") {
@@ -79,18 +81,7 @@ export function ResetPasswordForm() {
             return;
         }
 
-        setSubmitted(true);
-    }
-
-    if (submitted) {
-        return (
-            <div className="space-y-4 text-sm text-muted-foreground">
-                <p>Your password has been updated, and you can now sign in with your new password.</p>
-                <Button asChild className="w-full">
-                    <Link href="/login">Continue to sign in</Link>
-                </Button>
-            </div>
-        );
+        onSubmitted?.();
     }
 
     if (invalidMessage) {
@@ -98,7 +89,7 @@ export function ResetPasswordForm() {
             <div className="space-y-4 text-sm text-muted-foreground">
                 <p>{invalidMessage}</p>
                 <Link
-                    href="/forgot-password"
+                    href="/reset-password"
                     className="inline-block text-foreground font-medium hover:text-primary transition-colors"
                 >
                     Request another reset link
@@ -176,7 +167,7 @@ export function ResetPasswordForm() {
                 </p>
             ) : null}
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-                Set new password
+                Reset password
                 {isSubmitting ? (
                     <Loader2 className="ml-2 h-4 w-4 animate-spin" />
                 ) : null}

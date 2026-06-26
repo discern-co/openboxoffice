@@ -1,9 +1,6 @@
 import { render, toPlainText } from "@react-email/render";
 import nodemailer from "nodemailer";
-import { PasswordResetSuccessEmail } from "@/lib/email/templates/password-reset-success-email";
-import { ResetPasswordEmail } from "@/lib/email/templates/reset-password-email";
-import { VerifyEmail } from "@/lib/email/templates/verify-email";
-import { WelcomeEmail } from "@/lib/email/templates/welcome-email";
+import { EmailTemplate } from "@/lib/email/template";
 
 const appUrl = process.env.BETTER_AUTH_URL || "http://localhost:3000";
 const smtpHost = process.env.SMTP_HOST;
@@ -79,9 +76,13 @@ export async function sendResetPasswordEmail(options: {
         to: options.email,
         subject: "Reset your OpenBoxOffice password",
         react: (
-            <ResetPasswordEmail
+            <EmailTemplate
+                heading="Reset your password"
+                description="We received a request to reset your password. Click the button below to choose a new one."
+                note="If you did not request this, you can safely ignore this email."
+                ctaLabel="Reset password"
+                ctaUrl={options.resetUrl}
                 name={options.name}
-                resetUrl={options.resetUrl}
                 baseUrl={appUrl}
             />
         ),
@@ -97,9 +98,14 @@ export async function sendVerificationEmail(options: {
         to: options.email,
         subject: "Verify your OpenBoxOffice email",
         react: (
-            <VerifyEmail
+            <EmailTemplate
+                heading="Verify your email"
+                preview="Verify your email address"
+                description="Please confirm your email address to keep your account secure and make future account recovery easier."
+                note="If you did not create this account, you can ignore this email."
+                ctaLabel="Verify email"
+                ctaUrl={options.verifyUrl}
                 name={options.name}
-                verifyUrl={options.verifyUrl}
                 baseUrl={appUrl}
             />
         ),
@@ -114,9 +120,13 @@ export async function sendWelcomeEmail(options: {
         to: options.email,
         subject: "Welcome to OpenBoxOffice",
         react: (
-            <WelcomeEmail
+            <EmailTemplate
+                heading="Welcome to OpenBoxOffice"
+                description="Your account is ready. To get started, create or join an organization to manage events and tickets."
+                note="If you have any questions, feel free to contact us."
+                ctaLabel="Finish setup"
+                ctaUrl={`${appUrl}/setup`}
                 name={options.name}
-                setupUrl={`${appUrl}/setup`}
                 baseUrl={appUrl}
             />
         ),
@@ -131,9 +141,14 @@ export async function sendPasswordResetSuccessEmail(options: {
         to: options.email,
         subject: "Your OpenBoxOffice password was changed",
         react: (
-            <PasswordResetSuccessEmail
+            <EmailTemplate
+                heading="Password updated"
+                preview="Your password was changed"
+                description="Your password has been successfully changed."
+                note="If you did not make this change, please reset your password immediately or contact support."
+                ctaLabel="Sign in"
+                ctaUrl={`${appUrl}/login`}
                 name={options.name}
-                loginUrl={`${appUrl}/login`}
                 baseUrl={appUrl}
             />
         ),

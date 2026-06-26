@@ -12,8 +12,8 @@ import { cn } from "@/lib/utils";
 import { ArrowLeft } from "lucide-react";
 
 interface AuthCardProps {
-    title: string;
-    description?: string;
+    title?: string | null;
+    description?: string | null;
     headerSlot?: React.ReactNode;
     footer?: React.ReactNode;
     children: React.ReactNode;
@@ -32,8 +32,10 @@ export function AuthCard({
     contentClassName,
     onBack,
 }: AuthCardProps) {
+    const hasHeaderContent = Boolean(headerSlot || title || description);
+
     return (
-        <Card className={cn("relative mx-auto w-full max-w-sm", className)}>
+        <Card className={cn("relative mx-auto w-full max-w-sm gap-5", className)}>
             {onBack && (
                 <Button
                     type="button"
@@ -46,15 +48,25 @@ export function AuthCard({
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
             )}
-            <CardHeader>
-                {headerSlot}
-                <div className="flex flex-col items-center gap-1 text-center">
-                    <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-                    {description && (
-                        <p className="text-sm text-muted-foreground">{description}</p>
+            {hasHeaderContent && (
+                <CardHeader>
+                    {headerSlot}
+                    {(title || description) && (
+                        <div className="flex flex-col items-center gap-1 text-center">
+                            {title && (
+                                <h1 className="text-2xl font-semibold tracking-tight">
+                                    {title}
+                                </h1>
+                            )}
+                            {description && (
+                                <p className="text-sm text-muted-foreground">
+                                    {description}
+                                </p>
+                            )}
+                        </div>
                     )}
-                </div>
-            </CardHeader>
+                </CardHeader>
+            )}
             <CardContent className={cn("flex flex-col gap-4", contentClassName)}>
                 {children}
             </CardContent>

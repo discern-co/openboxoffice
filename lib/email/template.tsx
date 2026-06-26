@@ -13,11 +13,13 @@ import {
 } from "@react-email/components";
 
 interface EmailTemplateProps {
-    preview: string;
     heading: string;
-    children: React.ReactNode;
+    description: string;
+    note?: string;
+    name?: string | null;
     ctaLabel?: string;
     ctaUrl?: string;
+    preview?: string;
     baseUrl: string;
 }
 
@@ -31,17 +33,19 @@ const colors = {
 };
 
 export function EmailTemplate({
-    preview,
     heading,
-    children,
+    description,
+    note,
+    name,
     ctaLabel,
     ctaUrl,
+    preview,
     baseUrl,
 }: EmailTemplateProps) {
     return (
         <Html>
             <Head />
-            <Preview>{preview}</Preview>
+            <Preview>{preview ?? heading}</Preview>
             <Body
                 style={{
                     backgroundColor: colors.background,
@@ -88,7 +92,15 @@ export function EmailTemplate({
                                 lineHeight: "1.6",
                             }}
                         >
-                            {children}
+                            <Text style={{ margin: "0 0 16px" }}>
+                                {name ? `Hi ${name},` : "Hi there,"}
+                            </Text>
+                            <Text style={{ margin: "0 0 16px" }}>
+                                {description}
+                            </Text>
+                            {note ? (
+                                <Text style={{ margin: "0" }}>{note}</Text>
+                            ) : null}
                         </Section>
                         {ctaLabel && ctaUrl ? (
                             <Button
