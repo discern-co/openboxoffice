@@ -7,20 +7,12 @@ import {
     redirectUsersWithActiveOrganizationFromSetup,
     redirectUsersWithoutActiveOrganizationToSetup,
 } from "@/lib/proxy/handlers";
-import { isReservedSlug } from "@/lib/proxy/reserved-slugs";
 
 const isHosted = process.env.HOSTED === "true";
 const authEntryPaths = new Set(["/login", "/signup"]);
 
 function getOrganizationSlug(pathname: string) {
-    const slugMatch = pathname.match(/^\/org\/([^/]+)(\/|$)/);
-    const slug = slugMatch?.[1];
-
-    if (!slug || isReservedSlug(slug)) {
-        return null;
-    }
-
-    return slug;
+    return pathname.match(/^\/org\/([^/]+)(\/|$)/)?.[1] ?? null;
 }
 
 export async function proxy(request: NextRequest) {

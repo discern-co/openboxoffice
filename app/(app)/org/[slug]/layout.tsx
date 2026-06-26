@@ -1,8 +1,6 @@
 import { OrganizationShell } from "./_components/organization-shell";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { isReservedSlug } from "@/lib/proxy/reserved-slugs";
-import { notFound } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import db from "@/app/lib/db";
 import { member, organization } from "@/db/schema/auth";
@@ -16,10 +14,6 @@ export default async function OrganizationLayout({
     params: Promise<{ slug: string }>;
 }) {
     const { slug } = await params;
-
-    if (isReservedSlug(slug)) {
-        notFound();
-    }
 
     const session = await auth.api.getSession({ headers: await headers() });
     if (!session) {

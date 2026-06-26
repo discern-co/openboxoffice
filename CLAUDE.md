@@ -39,7 +39,7 @@ Env: copy `.env.example` to `.env`. Mailpit UI for inspecting sent auth emails i
 - `/setup` → `setupProxy`: requires session; redirects away if user already has an active org.
 - `/org/[slug]/...` → `organizationProxy`: requires session **and** verified membership in the org with that slug (DB join on `member`/`organization`).
 
-`lib/proxy/reserved-slugs.ts` lists slugs that are real routes (`login`, `home`, `org`, `api`, etc.) so they're never treated as org slugs. Reuse the helpers in `lib/proxy/handlers.ts` for new proxy guards.
+Reuse the helpers in `lib/proxy/handlers.ts` for new proxy guards.
 
 The `HOSTED` flag is the key fork: self-hosted instances have no marketing/`/` page and assume a single-tenant-ish flow; hosted adds marketing, Stripe Connect, etc.
 
