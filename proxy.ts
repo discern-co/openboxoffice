@@ -4,8 +4,8 @@ import {
     redirectAuthenticatedUsersFromAuthPage,
     redirectInvalidOrganizationAccess,
     redirectSelfHostedRoot,
+    redirectUnauthenticatedOrUnassignedHomeAccess,
     redirectUsersWithActiveOrganizationFromSetup,
-    redirectUsersWithoutActiveOrganizationToSetup,
 } from "@/lib/proxy/handlers";
 
 const isHosted = process.env.HOSTED === "true";
@@ -32,7 +32,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (pathname === "/home") {
-        return redirectUsersWithoutActiveOrganizationToSetup(request);
+        return redirectUnauthenticatedOrUnassignedHomeAccess(request);
     }
 
     if (organizationSlug) {

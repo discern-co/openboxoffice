@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { auth } from "@/app/lib/auth";
 import db from "@/app/lib/db";
 import { member, organization } from "@/db/schema/auth";
@@ -9,11 +9,7 @@ const HOME_PATH = "/home";
 const LOGIN_PATH = "/login";
 const SETUP_PATH = "/setup";
 
-async function getSession(request: NextRequest) {
-    return auth.api.getSession({
-        headers: request.headers,
-    });
-}
+type ProxySession = NonNullable<Awaited<ReturnType<typeof auth.api.getSession>>>;
 
 async function canAccessActiveOrganization({
     activeOrganizationId,
@@ -37,6 +33,18 @@ async function canAccessActiveOrganization({
     return activeOrganization ?? null;
 }
 
+async function getFirstAccessibleOrganization(userId: string) {
+    const [firstOrganization] = await db
+        .select({ id: organization.id, slug: organization.slug })
+        .from(member)
+        .innerJoin(organization, eq(member.organizationId, organization.id))
+        .where(eq(member.userId, userId))
+        .orderBy(asc(organization.name))
+        .limit(1);
+
+    return firstOrganization ?? null;
+}
+
 async function canAccessOrganizationSlug({
     slug,
     userId,
@@ -54,107 +62,88 @@ async function canAccessOrganizationSlug({
     return Boolean(organizationMembership);
 }
 
+async function getAuthenticatedRedirectPath(session: ProxySession) {
+    const activeOrganizationId = session.session.activeOrganizationId;
+
+    if (activeOrganizationId) {
+        const activeOrganization = await canAccessActiveOrganization({
+            activeOrganizationId,
+            userId: session.user.id,
+        });
+
+        if (activeOrganization) {
+            return HOME_PATH;
+        }
+    }
+
+    const firstOrganization = await getFirstAccessibleOrganization(session.user.id);
+
+    return firstOrganization ? `/org/${firstOrganization.slug}` : SETUP_PATH;
+}
+
 export async function redirectSelfHostedRoot(request: NextRequest) {
-    const session = await getSession(request);
+    const session = await auth.api.getSession({ headers: request.headers });
 
     if (!session) {
         return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
     }
 
-    const activeOrganizationId = session.session.activeOrganizationId;
-
-    if (!activeOrganizationId) {
-        return NextResponse.redirect(new URL(SETUP_PATH, request.url));
-    }
-
-    const activeOrganization = await canAccessActiveOrganization({
-        activeOrganizationId,
-        userId: session.user.id,
-    });
-
-    const destination = activeOrganization ? HOME_PATH : SETUP_PATH;
-
+    const destination = await getAuthenticatedRedirectPath(session);
     return NextResponse.redirect(new URL(destination, request.url));
 }
 
 export async function redirectAuthenticatedUsersFromAuthPage(request: NextRequest) {
-    const session = await getSession(request);
+    const session = await auth.api.getSession({ headers: request.headers });
 
     if (!session) {
         return NextResponse.next();
     }
 
-    if (!session.session.activeOrganizationId) {
-        return NextResponse.redirect(new URL(SETUP_PATH, request.url));
-    }
-
-    const activeOrganization = await canAccessActiveOrganization({
-        activeOrganizationId: session.session.activeOrganizationId,
-        userId: session.user.id,
-    });
-
-    if (!activeOrganization) {
-        return NextResponse.redirect(new URL(SETUP_PATH, request.url));
-    }
-
-    return NextResponse.redirect(new URL(HOME_PATH, request.url));
+    const destination = await getAuthenticatedRedirectPath(session);
+    return NextResponse.redirect(new URL(destination, request.url));
 }
 
 export async function redirectUsersWithActiveOrganizationFromSetup(request: NextRequest) {
-    const session = await getSession(request);
+    const session = await auth.api.getSession({ headers: request.headers });
 
     if (!session) {
         return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
     }
 
-    const activeOrganizationId = session.session.activeOrganizationId;
+    const destination = await getAuthenticatedRedirectPath(session);
 
-    if (!activeOrganizationId) {
-        return NextResponse.next();
-    }
-
-    const activeOrganization = await canAccessActiveOrganization({
-        activeOrganizationId,
-        userId: session.user.id,
-    });
-
-    if (activeOrganization) {
-        return NextResponse.redirect(new URL(HOME_PATH, request.url));
+    if (destination !== SETUP_PATH) {
+        return NextResponse.redirect(new URL(destination, request.url));
     }
 
     return NextResponse.next();
 }
 
-export async function redirectUsersWithoutActiveOrganizationToSetup(request: NextRequest) {
-    const session = await getSession(request);
+export async function redirectUnauthenticatedOrUnassignedHomeAccess(
+    request: NextRequest,
+) {
+    const session = await auth.api.getSession({ headers: request.headers });
 
     if (!session) {
         return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
     }
 
-    const activeOrganizationId = session.session.activeOrganizationId;
+    const destination = await getAuthenticatedRedirectPath(session);
 
-    if (!activeOrganizationId) {
+    if (destination === SETUP_PATH) {
         return NextResponse.redirect(new URL(SETUP_PATH, request.url));
     }
 
-    const activeOrganization = await canAccessActiveOrganization({
-        activeOrganizationId,
-        userId: session.user.id,
-    });
-
-    if (!activeOrganization) {
-        return NextResponse.redirect(new URL(SETUP_PATH, request.url));
-    }
-
-    return NextResponse.next();
+    return destination === HOME_PATH
+        ? NextResponse.next()
+        : NextResponse.redirect(new URL(destination, request.url));
 }
 
 export async function redirectInvalidOrganizationAccess(
     request: NextRequest,
     slug: string,
 ) {
-    const session = await getSession(request);
+    const session = await auth.api.getSession({ headers: request.headers });
 
     if (!session) {
         return NextResponse.redirect(new URL(LOGIN_PATH, request.url));
